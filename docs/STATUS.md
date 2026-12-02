@@ -349,19 +349,28 @@ posts:
   `data/models/reply_ctx_lopo/`, are in `data/models/` on dkbl1 and in the
   S3 backup.
 - S3 backup first synced 2026-09-25 (models 8.8 GB in Glacier IR, the
-  rest Standard). The last sync on record ran 2026-11-22 at 20:01 UTC,
-  after the X collect; none is on record after the day's later runs (the
-  fill, the label jobs, the replies and their scoring): run `backup`.
+  rest Standard). Syncs after the one recorded for 2026-11-22 20:01 UTC
+  went unrecorded; the bucket's newest objects date from 2026-11-22 21:17
+  (`raw/`), 2026-11-23 18:13 (`models/`, the cross-fit) and 2026-11-25
+  14:53 UTC (`processed/`), each after the newest local file under its
+  prefix, so the 11-22 label jobs, the 11-23 cross-fit and the 11-25 runs
+  were already in the bucket. `backup` ran again
+  2026-12-02 23:30 UTC and had nothing to upload: the bucket holds every
+  local file under `raw/` (96), `processed/` (292) and `models/` (62) at
+  its local size, and a `--dryrun` sync plans no upload. `processed/` also
+  keeps 4 objects no longer on disk (the sync never deletes).
 - Archive fill state: `data/raw/x_archive/` (`fill_<handle>.json` per
   account, `fill_requests.jsonl`, the set-aside `fill_<handle>_extra.jsonl`)
   and `data/raw/x_sampling/windows_archive_2026-11-03.jsonl` (1,274 rows for
   1,162 windows; reruns, the pilot's and the cleanup pass, logged 110 of
   them more than once) and `windows_archive_2026-11-22.jsonl` (41 rows for
   38 windows).
-- Host backup (restic, homelab-infra): the SanDisk drive is unplugged and no
-  host backup has run since 2026-04-23. The host backup script no longer
-  needs Timeshift, so the drive can go back in; until then S3 is the only
-  off-box copy of `data/`.
+- Host backup (restic, homelab-infra `docs/backup.md`): back in service
+  since 2026-09-30 after the gap from 2026-04-23, nightly at 03:00 UTC to
+  the SanDisk drive, with `data/` in the set (`.venv` is excluded). Last
+  success 2026-12-01 03:00 UTC (checked 2026-12-02; that night's run
+  failed, a homelab-infra matter). The drive sits beside dkbl1, so S3 is
+  still the only off-site copy of `data/`.
 - Batch state files in `data/processed/`: `relabel_batch.json` (`relabel
   status|collect|merge|resubmit`), `topic_batch.json`,
   `teacher_batch_reply_v2.json` and `teacher_batch_trump.json` (`--batch

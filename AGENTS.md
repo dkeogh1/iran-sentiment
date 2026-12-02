@@ -759,7 +759,9 @@ rate-capped, resumable process.
 `DeleteObject`, versioned bucket. It needs `IRAN_BACKUP_S3_BUCKET` and the AWS
 keys in `.env`. Run it after every paid `collect`, `x-backfill-text`,
 `x-counts`, `x-archive probe`, `x-archive fill`, `relabel` or `topic-label`.
-The host's restic drive is often unplugged, so S3 is the copy to count on.
+The host's nightly restic backup (homelab-infra `docs/backup.md`) holds
+`data/` too, but its drive sits beside dkbl1: S3 is the off-site copy to
+count on.
 
 ### Blog charts (dkweb)
 
