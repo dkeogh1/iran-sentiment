@@ -1577,7 +1577,8 @@ Credentials live in `secrets.env`, committed encrypted with sops + age
 into the working `.env` the code reads:
 
 ```bash
-sops -d secrets.env > .env          # on dkbl1, SOPS_AGE_KEY_FILE=~/.config/homelab-infra/age.key
+# on dkbl1, sops needs the SOPS_AGE_KEY_FILE prefix; .env.new keeps a failed decrypt from emptying .env
+( umask 077; SOPS_AGE_KEY_FILE=$HOME/.config/homelab-infra/age.key sops -d secrets.env > .env.new && mv .env.new .env )
 sops secrets.env                    # edit a value in place; then re-run the line above
 sops -e .env > secrets.env          # or edit .env and re-encrypt; commit secrets.env
 ```

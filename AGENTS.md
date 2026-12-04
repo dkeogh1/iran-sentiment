@@ -181,13 +181,17 @@ ruff check <paths> && ruff format <paths>
   wheels it can't use). Install it first and the `pip install -e` keeps it.
   The GPU image brings its own CUDA torch (`Dockerfile`).
 - `.env` comes from the sops-encrypted `secrets.env` (the user runs
-  `sops -d secrets.env > .env`; README *Setup*). Without the key, copy
+  `( umask 077; SOPS_AGE_KEY_FILE=$HOME/.config/homelab-infra/age.key sops -d
+  secrets.env > .env.new && mv .env.new .env )`; README *Setup*). Without the key, copy
   `.env.example`. `.env.example` lists every key the code reads.
 - `secrets.env` is also recorded in the user's 1Password (vault `homelab`,
   item `iran-sentiment:secrets.env`, 14 keys, empty values kept; since
   2026-12-04): `~/repos/homelab-infra/k8s/op-sops.sh --check --dotenv
   secrets.env` compares (free). After re-encrypting `secrets.env` (a
   `ts-login` token, the backup key rotated), the user updates the item too.
+  After a render from the item (`op-sops.sh --dotenv secrets.env`), refresh
+  `.env` the same way before any re-encrypt, or the next `sops -e .env`
+  writes the old values back.
 - The tree is not clean under `ruff check` or `ruff format` yet (line length
   100): lint and format only the files you touch, never the whole repo in a
   feature commit.
