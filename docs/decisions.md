@@ -4,6 +4,41 @@ Newest first: what was decided, why, and what was rejected. The numbers
 behind the stance-model entries are in README *Stance-model experiments* and
 [k8s/README.md](../k8s/README.md).
 
+## 2026-12-05: The JSON prompts of record keep their "reasoning" field and lenient parser
+
+A prompt audit (`/claude-api prompt-audit`) flagged two patterns in the
+labelling prompts: the `"reasoning": "<one sentence>"` field, which Claude
+Opus 5 and 5.5 may refuse as reasoning extraction, and "Respond with ONLY
+valid JSON" with `parse_llm_json` where structured outputs
+(`output_config.format`) would guarantee the shape. Neither changes.
+
+- No refusal in the records: 0 in 58,451 stored Opus answers to prompts with
+  the field (52,369 on claude-opus-5, 6,082 on claude-opus-5-5); every stop
+  reason is `end_turn`, and the 6,044 raw downloads that keep `stop_details`
+  have it null.
+- The field's one cost: 7 answers (0.012%) that broke on an unescaped quote
+  in the sentence, all resent and labelled. The field comes after the answer
+  in every prompt, so it cannot shape the label, and nothing reads it.
+- Every open job extends a series of record and must resend its prompt word
+  for word: `relabel` and the Trump check (`llm_prompt`, score_opus),
+  stance-topic and its census (`post-stance-topic-2026-11-02`, topic_opus),
+  topic-label (`topic_prompt`). `relabel` and topic-label record no prompt
+  version, so an edit or an added format there would mix the series
+  silently; adding `output_config.format` changes the request under an
+  unchanged version too.
+
+For the first new prompt the owner approves (its own job, file, caps and
+pilot): a new `*_PROMPT_VERSION`, a `"reason"` field in place of
+`"reasoning"` (last, unless reasoning before the answer is chosen on
+purpose and recorded here), and a JSON schema sent as
+`output_config.format` bound to that version in every request builder
+(`score_prompt`, `build_batch_requests`, `_direct_caller`), recorded in the
+batch state so old batches never count as measured for it. Its estimate
+must price the schema's extra input tokens, and structured-output support on
+the job's model is checked with a pilot first. Rejected: renaming the field
+in the prompts of record, and applying the format only to the open jobs
+(both break comparability).
+
 ## 2026-11-25: The reply correction fits its own slope (GREG)
 
 - **Decision (the owner's call, approved 2026-11-25):** the published
