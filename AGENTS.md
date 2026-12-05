@@ -30,12 +30,10 @@ Hand these to the user, with the estimate, instead of running them:
     most its need + `X_ARCHIVE_FILL_WINDOW_SLACK`; `X_ARCHIVE_FILL_MAX_USD`
     bounds every fill run together (tallied from
     `x_archive/fill_requests.jsonl`), and a run refuses past
-    `X_RUN_BUDGET_USD`. The full fill ran on 2026-11-03 ($26.45, after a
-    $0.19 pilot) with the cap at $32; the Nov 22 refresh's fill (38
-    windows, $0.47) ran with it lowered to $27.64, the $26.64 billed plus
-    the $1 approved. All fill runs: $27.11, and every window is done
-    (`--estimate` plans none). Raise the cap only on the user's say. Ask for
-    the X credit balance first; `backup` after.
+    `X_RUN_BUDGET_USD`. Every window is filled (`--estimate` plans none;
+    the runs, their spend and why the cap sits at $27.64 are in
+    [docs/STATUS.md](docs/STATUS.md), *X archive fill*). Raise the cap only
+    on the user's say. Ask for the X credit balance first; `backup` after.
   - `relabel submit|resubmit` and `topic-label submit` (Anthropic Batch API):
     `relabel estimate` / `topic-label estimate` print the cost. relabel
     labels with claude-opus-5 only; `RELABEL_MAX_CALLS` / `RELABEL_MAX_USD`
