@@ -271,29 +271,8 @@ says).
 
 ## Layout
 
-```
-config/  settings.py (paths, caps, batch sizes, models, colours), accounts.py (tiers),
-         timeline.py (events), tracked_posts.py (Trump posts for reply analysis)
-src/     cli.py (every command), backup.py
-  collectors/     x_collector.py, x_backfill.py (posts cut at 280), truthsocial_collector.py,
-                  ts_fill_text.py (Truth Social posts with no words), x_counts.py (counts/all
-                  and its report), x_archive.py (search/all probe), x_archive_fill.py
-                  (search/all fill on collect's window grid)
-  analysis/       sentiment.py (VADER, RoBERTa, LLM stance), event_study.py (replies),
-                  relabel.py, topic_label.py (Batch API), inference.py (CIs, shift-share,
-                  reply population, fresh draws), stance_local.py (GPU experiments, teacher
-                  checks, batch transport), reply_labels.py (v2b, cat-v2, v2-fresh),
-                  batch_io.py (results download, batch delete), pricing.py (model prices, tags),
-                  post_labels.py (alternate post raters: stance-topic, second rater, no-handle),
-                  window_weights.py (optional X window weights for `phases --weights`),
-                  reply_crowd.py (`reply-crowd`: returners, the crowd split, pairs, panel)
-  visualization/  plots.py, web_export.py
-data/    raw/x/<handle>.jsonl, raw/x_sampling/ (collect and fill windows), raw/x_counts/,
-         raw/x_archive/ (probe, fill state, request log, set-aside posts), raw/truthsocial/,
-         processed/sentiment_all.parquet,
-         processed/reply_sentiment.parquet, models/   (gitignored)
-k8s/, scripts/k8s/   GPU experiment Jobs
-```
+`src/cli.py` holds every command; `config/settings.py` the paths, caps, batch sizes, models and colours; `config/accounts.py` the tiers, `config/timeline.py` the events, `config/tracked_posts.py` the Trump posts for reply analysis. `src/collectors/x_backfill.py` cuts posts at 280 characters.
+`data/` is gitignored: raw pulls under `data/raw/` (x, x_sampling, x_counts, x_archive, truthsocial), parquet under `data/processed/`. `k8s/` and `scripts/k8s/` are the GPU experiment Jobs.
 
 ## Where things run
 
