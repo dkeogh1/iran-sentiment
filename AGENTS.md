@@ -136,7 +136,11 @@ Hand these to the user, with the estimate, instead of running them:
     is stance-topic's (`post-label report --job stance-topic`).
 - **The user's Truth Social account.** `ts-login` (the security code goes to
   the user), `collect-replies`, and `collect-truth` unless `--anonymous`. Free,
-  but rate-limited and tied to the account.
+  but rate-limited and tied to the account. `ts-login` and `probe-auth` are
+  never yours to run, only the user's in their own terminal, and their
+  output goes into no chat: `ts-login` prints the account's handle, where
+  the code can be sent and the first 8 characters of the new token,
+  `probe-auth` the first 12 and one reply from a private person.
 - **Cluster changes.** The global list (`secrets.sh` is the user's, and so is
   deleting the namespace). Deploys are yours: `build.sh`, `deploy.sh`,
   `run-now.sh` for Jobs that call no paid API, and `sync-data.sh`, which rsyncs
@@ -178,18 +182,14 @@ ruff check <paths> && ruff format <paths>
   PyPI torch on Linux is the CUDA build (~3 GB of `nvidia-*` and `triton`
   wheels it can't use). Install it first and the `pip install -e` keeps it.
   The GPU image brings its own CUDA torch (`Dockerfile`).
-- `.env` comes from the sops-encrypted `secrets.env` (the user runs
-  `( umask 077; SOPS_AGE_KEY_FILE=$HOME/.config/homelab-infra/age.key sops -d
-  secrets.env > .env.new && mv .env.new .env )`; README *Setup*). Without the key, copy
-  `.env.example`. `.env.example` lists every key the code reads.
+- `.env` comes from the sops-encrypted `secrets.env`: the user runs the
+  refresh line in *Rotating a credential* (README *Setup* has it too).
+  Without the key, copy `.env.example`. `.env.example` lists every key the
+  code reads.
 - `secrets.env` is also recorded in the user's 1Password (vault `homelab`,
   item `iran-sentiment:secrets.env`, 14 keys, empty values kept; since
-  2026-12-04): `~/repos/homelab-infra/k8s/op-sops.sh --check --dotenv
-  secrets.env` compares (free). After re-encrypting `secrets.env` (a
-  `ts-login` token, the backup key rotated), the user updates the item too.
-  After a render from the item (`op-sops.sh --dotenv secrets.env`), refresh
-  `.env` the same way before any re-encrypt, or the next `sops -e .env`
-  writes the old values back.
+  2026-12-04). Changing a value, which copy goes first and the check that
+  it is done: *Rotating a credential*.
 - The tree is not clean under `ruff check` or `ruff format` yet (line length
   100): lint and format only the files you touch, never the whole repo in a
   feature commit.
@@ -543,6 +543,16 @@ says).
   makes one lookup too, so it is not free. The maximum is strict: a
   search stops once fewer than X's 10-post minimum are left of its
   `MAX_TWEETS_PER_SEARCH`.
+- A rejected token does not fail a collect. On a 401, `collect` (and
+  `run-all`, which starts with it) logs an ERROR for each account it tries
+  (`lookup failed`) and each search (`Search ... failed`), keeps the
+  cache, prints its usual summary (each account at its cached count) and
+  exits 0 with nothing collected. `test` is the check: it prints `API OK`,
+  or ends in a `tweepy.errors.Unauthorized` traceback. Every X command
+  takes `X_BEARER_TOKEN` from the shell's environment before `.env`
+  (`src/collectors/x_collector.py` calls `load_dotenv()` without
+  `override`), so an exported one beats a refreshed `.env`. Changing the
+  token: *Rotating a credential*.
 - `collect` is incremental per account (only tweets newer than the cached
   `created_at`). Each gap is walked oldest first, from the account's
   cursor, in fixed `GAP_FILL_WINDOW_HOURS` (35 h) windows, whose ends step
@@ -698,10 +708,124 @@ says).
   never between a `sync-data.sh push` and its pull.
 - Replies use the v2 descendants endpoint (`TS_DESCENDANTS_PATH`; v1 is dead)
   with the `TRUTHSOCIAL_TOKEN` that `ts-login` writes to `.env`. After a
-  `ts-login`, the user re-encrypts `secrets.env`.
-- truthbrush reads `TRUTHSOCIAL_USERNAME` / `TRUTHSOCIAL_PASSWORD`; parts of our
-  code read `TRUTH_SOCIAL_*`. Keep both set. Details:
+  `ts-login`, the user re-encrypts `secrets.env` and updates the item
+  (*Rotating a credential*).
+- truthbrush, the collectors and `ts-login` read `TRUTHSOCIAL_USERNAME` /
+  `TRUTHSOCIAL_PASSWORD` (`ts-login` falls back to `TRUTH_SOCIAL_*`);
+  `probe-auth` reads only `TRUTH_SOCIAL_*`, though its error message names
+  the other pair. Keep both pairs set, with the same values. Details:
   [docs/truthsocial-api.md](docs/truthsocial-api.md).
+
+### Rotating a credential
+
+`secrets.env` is what runs, through `.env`; its 1Password item (*Fast
+path*) is the record, one field per key. A change is done when the check
+prints `same` and `secrets.env` is committed by path and pushed. The
+commands, from the repo root, each pasted on its own (zsh runs a pasted
+`#` line as a command unless `interactivecomments` is set, so the block
+is no script):
+
+```bash
+# check (free; key names only): `same`, or the keys that differ
+~/repos/homelab-infra/k8s/op-sops.sh --check --dotenv secrets.env
+# render secrets.env from the item
+~/repos/homelab-infra/k8s/op-sops.sh --dotenv secrets.env
+# refresh .env from secrets.env
+( umask 077; SOPS_AGE_KEY_FILE=$HOME/.config/homelab-infra/age.key sops -d secrets.env > .env.new && mv .env.new .env )
+# test the X token in .env: one user lookup, $0.010
+unset X_BEARER_TOKEN && .venv/bin/python -m src.cli test
+# re-encrypt secrets.env from .env
+sops -e .env > secrets.env.new && mv secrets.env.new secrets.env
+```
+
+The render and the paid `test` are ask-first; the refresh and the
+re-encrypt are the user's. Both of those write a `.new` file and move it
+into place, because a bare `> .env` or `> secrets.env` is emptied when
+sops fails: a failed line leaves the old file as it was and a stray
+`.new` to delete. A failed re-encrypt can quote a line of `.env`
+(`invalid dotenv input line`): its output goes into no chat.
+
+**A value issued in a browser goes into the item first** (the X bearer
+token, the Truth Social password, an API key):
+
+1. The user changes it at the provider and pastes it into the item's
+   field of that name: never a terminal, a chat or a file.
+2. Check: it names the keys a render would change, as in
+   `values differ: X_BEARER_TOKEN`. A key that should not be there: put
+   the item right first, because a render carries every field that
+   differs. Render, then check again: `same`.
+3. Refresh `.env`, before anything re-encrypts: a re-encrypt from a
+   stale `.env` writes the old values back. That is the whole apply for
+   every key but one: `ANTHROPIC_API_KEY` also has a copy in the
+   cluster's Secret (*GPU Jobs*), so after it changes the user reruns
+   `scripts/k8s/secrets.sh`, and only while the namespace exists (the
+   script creates it otherwise). It shows kubectl's errors, and a failed
+   apply of a Secret prints the value: its output goes into no chat.
+4. The X token only: `test` prints `API OK`. It comes before the commit,
+   so a wrong paste is never committed.
+5. Commit `secrets.env` by path (`git commit -- secrets.env`) and push. A
+   render re-encrypts every value and sorts the keys, so every line
+   differs.
+
+- **X bearer token** (rotated 2026-12-12). Issued at console.x.com: the
+  app's keys and tokens page, Bearer Token, Rotate. The console asks when
+  the previous token expires: `Now` ends it at once, a later choice
+  leaves it accepted until then. Nothing here is scheduled, so with no X
+  command running `Now` breaks nothing: pick it for a token that has to
+  die. On 2026-12-12 24 hours was picked and the old token still worked
+  right after. With `Now`, a `test` before the render (`.env` still
+  holds the old token) should end in `Unauthorized`. While the old
+  one is accepted, `API OK` proves the new token only on a refreshed
+  `.env` with no `X_BEARER_TOKEN` exported in the shell, which would
+  beat `.env` (*X collection and budget*): hence the `unset`, and if a
+  startup file exports one, remove that line. A collect is never the
+  check: on a rejected token it exits 0. Never debug a 401 at DEBUG log
+  level: tweepy then logs the `Authorization` header, token included. The
+  four keys empty on purpose (`X_API_KEY`, `X_API_SECRET`,
+  `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`; no code reads them) stay
+  empty through a render, and the 1Password app kept their empty fields
+  when the item was edited. A render refuses to drop a key the file has
+  and the item lacks: if the app ever drops them, add the fields back.
+- **Truth Social password** (changed and rendered 2026-12-12; as of that
+  day not yet used for a login). The same new value goes into both
+  fields, `TRUTHSOCIAL_PASSWORD` and `TRUTH_SOCIAL_PASSWORD`: the check
+  compares each with the file, never the two with each other. After
+  steps 2, 3 and 5 `.env` still holds the old `TRUTHSOCIAL_TOKEN`.
+  Whether it outlives a password change is not known, and the login
+  replaces it, so first the user runs
+  `.venv/bin/python -m src.cli probe-auth` (free; with a saved token it
+  sends no password): `Page 0: HTTP 200` means the token outlived the
+  change, and a token anyone made with the old password may have too.
+  The login below does not end such tokens and nothing in this repo
+  can: ending them is the user's, at the site, where it offers that.
+  Then the user logs in once:
+  `.venv/bin/python -m src.cli ts-login --deliver email`
+  (the flow is in [docs/truthsocial-api.md](docs/truthsocial-api.md),
+  *Login*; the follow-up command it prints starts with a bare `python`:
+  run it as `.venv/bin/python`). Both are the user's, in their own
+  terminal, and their output goes into no chat (*Ask first*). The login
+  proves the password from here and writes a new `TRUTHSOCIAL_TOKEN` into
+  `.env`, which goes file first, below.
+- **`ANTHROPIC_API_KEY`**: made at the provider beside the old key, never
+  in its place; then steps 1-3 and 5. The old key is deleted last, once
+  the new one has served a run from `.env` and, while the namespace
+  exists, a Job started after the `secrets.sh` (a running pod keeps the
+  key it started with). Unset any `ANTHROPIC_API_KEY` exported in the
+  shell first, as for X: a command that loads `.env` without override
+  takes the shell's value.
+
+**A value that reaches `.env` first goes into the file first** (a
+`ts-login` token, which the command writes; a new backup writer key,
+which the user makes in their own terminal, because `aws iam
+create-access-key` prints its secret, and puts into `.env`; the old key
+is deleted as in homelab-infra `docs/terraform.md`, *What is managed*,
+only after a `backup` has run on the new key): the user re-encrypts,
+then copies the new value into the item's field (homelab-infra
+`docs/secrets.md`, *1Password*); check `same`, commit by path, push.
+Until that `same`, no `.env` refresh and no render: a refresh before the
+re-encrypt, or a render before the item is updated, puts the old value
+back. `values differ: TRUTHSOCIAL_TOKEN` at that point means the item is
+behind: update it, never render.
 
 ### CPU and memory (dkbl1 powers off under bursty or sustained load)
 
@@ -731,9 +855,13 @@ rate-capped, resumable process.
 
 - One-shot Jobs only, on the quant tenant pattern (homelab-infra
   `docs/k8s-workloads.md`): image built in-cluster from `Dockerfile`, pinned by
-  git sha with `deploy.sh <sha>`, uid 1000, Secret from `.env`, pods pinned to
-  dkbl2 by `nodeSelector`, local-path PVC there. A new experiment is a Job dir
+  git sha with `deploy.sh <sha>`, uid 1000, pods pinned to dkbl2 by
+  `nodeSelector`, local-path PVC there. A new experiment is a Job dir
   under `k8s/jobs/`, a CLI subcommand and a row in `k8s/README.md`.
+- The Secret, `iran-sentiment-env`, holds one key: `ANTHROPIC_API_KEY`,
+  which `scripts/k8s/secrets.sh` takes from `.env`. No other key of `.env`
+  (X, Truth Social, AWS) reaches the cluster. Every Job takes the Secret
+  as optional env; only `teacher-check` needs it.
 - A failed Job pages Slack (`KubeJobFailed`); read the pod's `kubectl logs`
   before proposing a fix.
 

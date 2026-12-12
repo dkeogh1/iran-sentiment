@@ -23,8 +23,14 @@ runs free on dkbl2's RTX 3080, plus a check that Haiku is a fit teacher:
 
 Layout follows the quant tenant conventions (homelab-infra
 `docs/k8s-workloads.md`): one namespace, image built in-cluster and
-pulled as `localhost:30500/iran-sentiment:<sha>`, pods as uid 1000,
-Secret from `.env`. Data is a local-path PVC on dkbl2 filled by
+pulled as `localhost:30500/iran-sentiment:<sha>`, pods as uid 1000.
+The Secret, `iran-sentiment-env`, holds one key: `ANTHROPIC_API_KEY`,
+which `scripts/k8s/secrets.sh` takes from `.env` (rerun it after that
+key changes, only while the namespace exists: the script creates it
+otherwise; a failed apply prints the value, so its output goes into no
+chat). No other key of `.env` (X, Truth Social, AWS) reaches the
+cluster; every Job takes the Secret as optional env and only
+`teacher-check` needs it. Data is a local-path PVC on dkbl2 filled by
 `scripts/k8s/sync-data.sh`, which rsyncs over SSH straight into the PVC's
 directory on dkbl2 (over the LAN, rate-capped, checksum-verified) rather
 than through `kubectl cp` -- a kubectl-cp pull through the API server

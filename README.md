@@ -1579,9 +1579,23 @@ into the working `.env` the code reads:
 ```bash
 # on dkbl1, sops needs the SOPS_AGE_KEY_FILE prefix; .env.new keeps a failed decrypt from emptying .env
 ( umask 077; SOPS_AGE_KEY_FILE=$HOME/.config/homelab-infra/age.key sops -d secrets.env > .env.new && mv .env.new .env )
-sops secrets.env                    # edit a value in place; then re-run the line above
-sops -e .env > secrets.env          # or edit .env and re-encrypt; commit secrets.env
 ```
+
+After a command wrote a value into `.env` (a `ts-login` token), never
+refresh: re-encrypt instead, then update the 1Password record and commit
+`secrets.env`. Encrypting needs no key file; `secrets.env.new` keeps a
+failed sops from emptying `secrets.env`; a failed re-encrypt can quote a
+line of `.env`, so its output goes into no chat.
+
+```bash
+sops -e .env > secrets.env.new && mv secrets.env.new secrets.env
+```
+
+A value issued in a browser (the X bearer token, the Truth Social
+password, an API key) is not edited in `.env` or `secrets.env`: it goes
+into the 1Password record of `secrets.env` first, and the file is
+rendered from that. Both orders, and the check that a new X token works,
+are in [AGENTS.md](AGENTS.md), *Rotating a credential*.
 
 Without the key, copy `.env.example` to `.env` and fill in credentials:
 
@@ -1601,7 +1615,7 @@ python -m src.cli status        # show what's cached vs. missing
 python -m src.cli collect       # incremental X fetch (appends new tweets only)
 python -m src.cli x-archive fill --estimate  # X holes from full-archive search: plan and price, no call
 python -m src.cli collect-truth # incremental Truth Social feed refresh
-python -m src.cli ts-login      # one-time login (security code) -> token in .env
+python -m src.cli ts-login      # login (security code) -> token in .env; prints part of it: paste into no chat
 python -m src.cli collect-replies  # fetch replies to tracked Trump posts (needs token)
 python -m src.cli analyze       # score all cached data (VADER + RoBERTa)
 python -m src.cli analyze --llm # add Claude stance scores (restart-safe)
