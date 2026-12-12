@@ -138,9 +138,9 @@ Hand these to the user, with the estimate, instead of running them:
   the user), `collect-replies`, and `collect-truth` unless `--anonymous`. Free,
   but rate-limited and tied to the account. `ts-login` and `probe-auth` are
   never yours to run, only the user's in their own terminal, and their
-  output goes into no chat: `ts-login` prints the account's handle, where
-  the code can be sent and the first 8 characters of the new token,
-  `probe-auth` the first 12 and one reply from a private person.
+  output goes into no chat: `ts-login` prints the account's handle and
+  where the code can be sent, `probe-auth` the handle and one reply from a
+  private person. Of a token, both print only its length.
 - **Cluster changes.** The global list (`secrets.sh` is the user's, and so is
   deleting the namespace). Deploys are yours: `build.sh`, `deploy.sh`,
   `run-now.sh` for Jobs that call no paid API, and `sync-data.sh`, which rsyncs
@@ -759,8 +759,9 @@ token, the Truth Social password, an API key):
    every key but one: `ANTHROPIC_API_KEY` also has a copy in the
    cluster's Secret (*GPU Jobs*), so after it changes the user reruns
    `scripts/k8s/secrets.sh`, and only while the namespace exists (the
-   script creates it otherwise). It shows kubectl's errors, and a failed
-   apply of a Secret prints the value: its output goes into no chat.
+   script creates it otherwise). A failed apply of a Secret prints the
+   value, so the script hides kubectl's errors on that apply (a failure
+   is one line and a non-zero exit) and lists the Secret's key names only.
 4. The X token only: `test` prints `API OK`. It comes before the commit,
    so a wrong paste is never committed.
 5. Commit `secrets.env` by path (`git commit -- secrets.env`) and push. A

@@ -27,10 +27,11 @@ pulled as `localhost:30500/iran-sentiment:<sha>`, pods as uid 1000.
 The Secret, `iran-sentiment-env`, holds one key: `ANTHROPIC_API_KEY`,
 which `scripts/k8s/secrets.sh` takes from `.env` (rerun it after that
 key changes, only while the namespace exists: the script creates it
-otherwise; a failed apply prints the value, so its output goes into no
-chat). No other key of `.env` (X, Truth Social, AWS) reaches the
-cluster; every Job takes the Secret as optional env and only
-`teacher-check` needs it. Data is a local-path PVC on dkbl2 filled by
+otherwise; a failed apply of a Secret prints the value, so the script
+hides kubectl's errors on that apply and lists key names only). No
+other key of `.env` (X, Truth Social, AWS) reaches the cluster; every
+Job takes the Secret as optional env and only `teacher-check` needs it.
+Data is a local-path PVC on dkbl2 filled by
 `scripts/k8s/sync-data.sh`, which rsyncs over SSH straight into the PVC's
 directory on dkbl2 (over the LAN, rate-capped, checksum-verified) rather
 than through `kubectl cp` -- a kubectl-cp pull through the API server

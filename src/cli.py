@@ -703,7 +703,7 @@ def ts_login_cmd(deliver: str | None, challenge_id: str | None, code: str | None
     if challenge_id and code:
         token = verify_security_code(username, password, challenge_id, code)
         path = save_token_to_env(token)
-        click.secho(f"Verified. TRUTHSOCIAL_TOKEN saved to {path} (starts {token[:8]}...)", fg="green")
+        click.secho(f"Verified. TRUTHSOCIAL_TOKEN saved to {path} ({len(token)} characters)", fg="green")
         click.echo("Re-encrypt secrets.env if you keep .env under sops.")
         return
 
@@ -731,7 +731,7 @@ def ts_login_cmd(deliver: str | None, challenge_id: str | None, code: str | None
                 "from DevTools > Network on truthsocial.com and compare.", fg="yellow")
         return
     path = save_token_to_env(token)
-    click.secho(f"Logged in. TRUTHSOCIAL_TOKEN saved to {path} (starts {token[:8]}...)", fg="green")
+    click.secho(f"Logged in. TRUTHSOCIAL_TOKEN saved to {path} ({len(token)} characters)", fg="green")
 
 
 # ── probe-auth ──────────────────────────────────────────────────────
@@ -789,7 +789,7 @@ def probe_auth_cmd(post_id: str):
             click.echo("Run: python -m src.cli ts-login")
         sys.exit(1)
     token = saved or r.json()["access_token"]
-    click.secho(f"  Bearer token acquired (starts {token[:12]}...)", fg="green")
+    click.secho(f"  Bearer token acquired ({len(token)} characters)", fg="green")
 
     # Step 3: fetch /context for the target post, authenticated
     # Match truthbrush's exact request shape: chrome136 impersonation +

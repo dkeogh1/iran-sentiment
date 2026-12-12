@@ -1,5 +1,6 @@
 .env
 .env.*
+secrets.env.new
 data/raw/
 data/processed/
 data/.x_cache.lock

@@ -1584,7 +1584,8 @@ into the working `.env` the code reads:
 After a command wrote a value into `.env` (a `ts-login` token), never
 refresh: re-encrypt instead, then update the 1Password record and commit
 `secrets.env`. Encrypting needs no key file; `secrets.env.new` keeps a
-failed sops from emptying `secrets.env`; a failed re-encrypt can quote a
+failed sops from emptying `secrets.env` (git ignores the leftover, as it
+does `.env.new`); a failed re-encrypt can quote a
 line of `.env`, so its output goes into no chat.
 
 ```bash
@@ -1615,7 +1616,7 @@ python -m src.cli status        # show what's cached vs. missing
 python -m src.cli collect       # incremental X fetch (appends new tweets only)
 python -m src.cli x-archive fill --estimate  # X holes from full-archive search: plan and price, no call
 python -m src.cli collect-truth # incremental Truth Social feed refresh
-python -m src.cli ts-login      # login (security code) -> token in .env; prints part of it: paste into no chat
+python -m src.cli ts-login      # login (security code) -> token in .env; prints the handle and code addresses, not the token: paste into no chat
 python -m src.cli collect-replies  # fetch replies to tracked Trump posts (needs token)
 python -m src.cli analyze       # score all cached data (VADER + RoBERTa)
 python -m src.cli analyze --llm # add Claude stance scores (restart-safe)

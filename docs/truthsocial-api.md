@@ -50,8 +50,9 @@ code in `src/collectors/truthsocial_collector.py` and the `TS_*` settings in
   the same run.
 - `python -m src.cli ts-login` drives it (`--deliver email|sms`, then
   `--challenge-id X --code N`) and writes `TRUTHSOCIAL_TOKEN` to `.env`. It
-  prints the first 8 characters of the token, so its output goes into no
-  chat. The user then re-encrypts `secrets.env` and updates its 1Password
+  prints the token's length, none of the token, but it does print the
+  account's handle and where the code can be sent, so its output goes into
+  no chat. The user then re-encrypts `secrets.env` and updates its 1Password
   item (AGENTS.md, *Rotating a credential*). The reply walker and
   truthbrush's `Api(token=)` reuse the token. Without one, `collect-replies`
   and `probe-auth` fail; the anonymous statuses walk still works.
