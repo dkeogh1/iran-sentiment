@@ -283,9 +283,14 @@ says).
   Nothing stays deployed: the user deletes the namespace when experiments
   end. Reviving it is `build.sh`, `deploy.sh <tag>`, `kubectl apply -f
   k8s/data-sync.yaml` (binds the PVC), `sync-data.sh push`, then
-  `run-now.sh <job>`, which you run (outside quant's windows), plus
-  `secrets.sh` (teacher-check only) and, if the push says so, a `chmod o+x`
-  on dkbl2's storage dir, which the user runs.
+  `run-now.sh <job>`, which you run, plus `secrets.sh` (teacher-check only)
+  and, if the push says so, a `chmod o+x` on dkbl2's storage dir, which the
+  user runs. `run-now.sh` starts a Job only when
+  `~/repos/homelab-infra/bin/quant-quiet.sh --job` on the rendered Job exits
+  0, that is when quant has nothing running or due within the Job's
+  `activeDeadlineSeconds` (the global rule for a heavy or GPU Job on dkbl2);
+  it exits 3 otherwise. quant-quiet.sh sees only quant, so start one Job at a
+  time.
 - `data/` on dkbl1 is the source of truth. The PVC on dkbl2 is a working copy.
 - `export-web` writes into the sibling repo `~/repos/dkweb`
   (`WEB_EXPORT_DIR`); the agent needs write access to it.

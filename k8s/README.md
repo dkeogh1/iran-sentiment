@@ -56,6 +56,11 @@ scripts/k8s/sync-data.sh pull        # models/, metrics, parquet <- PVC, then a 
 scripts/k8s/sync-data.sh verify      # checksum dry-run only: what on dkbl1 differs from the PVC
 ```
 
+`run-now.sh` starts a Job only when homelab-infra's `bin/quant-quiet.sh --job`
+says quant has nothing running or due within the Job's
+`activeDeadlineSeconds`, and exits 3 otherwise: quant owns the 3080 first.
+Run one Job at a time.
+
 Metrics land in `data/processed/*.json` and
 `data/models/stance_distilled/distill_metrics.json`: Pearson, MAE, sign
 agreement and sign-flip rate against the teacher, overall and per tier,
