@@ -1,6 +1,65 @@
 # Status
 
-As of 2026-11-25. Update the date and the lines that change after each refresh.
+As of 2026-11-25 for the data and figures; *Start here* as of 2026-12-17.
+Update the dates and the lines that change after each refresh.
+
+## Start here
+
+Written 2026-12-17, at the end of a session, for the next one.
+
+- **Nothing is running and nothing is half done.** Both repos are clean
+  and pushed. The commits here after 2026-11-25 are credentials, the k8s
+  scripts and docs: no analysis change. The GPU namespace is deleted. The
+  data runs to Nov 21 (the Nov 22 pull), and the last analysis change is
+  the fitted-slope reply correction (2026-11-25, *Open*). Every result is
+  in `data/processed/`, `data/models/` (both in S3) or these docs: nothing
+  from a session's scratch space is needed.
+
+Next, in order:
+
+1. **Launch the post: the owner's step** (dkweb `docs/STATUS.md`,
+   *Launch*). Before it:
+   - Read the page once. Its robustness paragraphs and reply numbers
+     changed on 2026-11-25, and no one has looked at the page since.
+   - The site's placeholders would go public with it (dkweb *Placeholders*).
+   - The post is dated 2026-11-23 but its text last changed on 2026-11-25.
+     It has no update notes because no reader has seen it; the date is the
+     owner's call.
+   - dkweb's Cloudflare state was last checked on 2026-09-21.
+2. **Phase 6's end.** It closes at the next regime change or on
+   2027-01-02, whichever comes first. News checks on 2026-11-25 and
+   2026-12-17 found no report of strikes resuming or a deal being signed
+   since it opened, but the second found nothing dated December either
+   way, so check again. Two calls are the owner's: the day it closes,
+   which goes into `PHASES` (AGENTS.md *Phases and the analysis window*),
+   and whether a seventh phase opens after it, and under what label.
+3. **The next pull** (paid, *Ask first*): once phase 6 has closed, and by
+   mid-January at the latest (the timeline horizon; *Open*, *The next
+   pull*). With no regime change, a pull on or soon after 2027-01-03 covers
+   the rest of phase 6 in one go. Before it:
+   - **Caps.** The census has 660 calls left and stance-topic 371 (*What a
+     refresh needs*). Nov 22 to Jan 2 is six weeks, against three for the
+     Nov 22 pull (180 and 1,242 calls). The census's call cap must go up,
+     and stance-topic's 371 would cover six weeks at that rate with no
+     margin. The archive fill's cap has room for one fill the size of Nov
+     22's ($0.53). Raising any cap is the user's call.
+   - **Credentials** (rotated 2026-12-12; AGENTS.md *Rotating a
+     credential*):
+     - X token: `test` proves it ($0.010).
+     - Truth Social: no login since the password change. The user runs
+       `probe-auth` and, if needed, `ts-login` before `collect-truth` or
+       `collect-replies`.
+   - **Replies.** New replies to the tracked posts need the GPU cross-fit
+     before any reply figure moves (*What a refresh needs*, *Replies*). The
+     namespace has to be revived first (AGENTS.md *Where things run*); its
+     `kubectl apply` and any `chmod` are the user's.
+   - **Cost.** For a guide, the Nov 22 pull (three weeks) billed about $7
+     for X and the Opus topic labels: `collect` $4.54, `x-counts` $0.17,
+     the fill $0.47, topic labels $2.03. That is before `relabel`, Trump's
+     labels and any reply labels. Each command's `--estimate` comes first.
+4. **The owner's calls, no date**: the paid `reply-crowd` labels (*Open*),
+   a window weighting as the record (*Open*, *Uneven density*), and
+   moving `WEB_DECOMPOSITION_PHASE`.
 
 ## Data
 
